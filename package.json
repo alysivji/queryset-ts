@@ -1,0 +1,32 @@
+{
+  "name": "queryset-ts",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A Django-inspired TypeScript ORM built on Kysely",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "clean": "node -e \"for (const d of ['dist', 'build']) fs.rmSync(d, { recursive: true, force: true })\"",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "build": "npm run clean && tsc -p tsconfig.build.json",
+    "example": "tsc -p tsconfig.example.json && node build/examples/users.js"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
