@@ -165,13 +165,28 @@ base.filter({ activ: true });
 base.orderBy("deactivate");
 ```
 
-- [ ] The original manager stays empty. Base has one predicate. Each branch has two. Only branch A has ordering. Repeating a filter with a conflicting value preserves both predicates.
-- [ ] A decorated boolean property annotated as a string fails compilation. A valid model compiles without consumer casts or explicit type arguments at query sites.
-- [ ] Inspection returns the expected table, columns, primary key, default and length constraint. No model constructor runs during inspection.
-- [ ] A fresh checkout passes npm ci, npm run typecheck, npm test, npm run build and npm run example. CI runs those commands in order.
-- [ ] No database, fake persistence, migrations or publishing are needed for this PR.
+- [x] The original manager stays empty. Base has one predicate. Each branch has two. Only branch A has ordering. Repeating a filter with a conflicting value preserves both predicates.
+- [x] A decorated boolean property annotated as a string fails compilation. A valid model compiles without consumer casts or explicit type arguments at query sites.
+- [x] Inspection returns the expected table, columns, primary key, default and length constraint. No model constructor runs during inspection.
+- [x] A fresh checkout passes npm ci, npm run typecheck, npm test, npm run build and npm run example. CI runs those commands in order.
+- [x] No database, fake persistence, migrations or publishing are needed for this PR.
 
 **Important type limitation.** A decorator can check the property it decorates. It does not automatically expose a list of decorated keys, defaults or generated fields to the compiler. For PR 1, derive filter keys from public scalar data properties and validate them against metadata at runtime. Include an undecorated scalar in a test to demonstrate the gap. Decide whether to add an explicit field marker before promising exact insert types. Keep any internal assertions local and tested.
+
+### Outcome
+
+The proposed `User` and `UserQuerySet` classes work exactly as written. Decisions made during implementation that later PRs should build on:
+
+- **Defaults are database-side literals**, stored as `{ kind: "literal", value }`. SQL expressions can become another `kind`. Application-side defaults, including functions, are rejected.
+- **Column types are normalized** to `uuid`, `text`, `varchar(length)` or `boolean`. A string without `maxLength` is `text`.
+- **Nullability moved forward from PR 3**, because it determines the property's type. `nullable: true` requires a `| null` annotation.
+- **Field decorators check for exact type equality.** Typing only the decorator context accepts `string` on a nullable column, because its accessors are compared bivariantly.
+- **Column naming lives in `metadata.ts`** and is recorded on each field. Querysets store property names; the read adapter should look up `column`.
+- **`null` in a filter means `IS NULL`.** `undefined` is rejected, so a missing value cannot widen a query.
+- **Refinements call the subclass constructor with the model.** Copying properties onto a new object instead would leave arrow-function members bound to the old query, silently dropping filters.
+- **Concrete models need their own table and exactly one primary key.** Composite keys would need a change to `ModelMetadata.primaryKey`.
+
+The README lists the remaining limitations.
 
 ## PR 2 — Read real rows through Kysely
 

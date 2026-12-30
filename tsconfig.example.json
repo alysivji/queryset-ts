@@ -1,0 +1,14 @@
+{
+  // Compiles the example and the type fixtures as a consumer would: through the
+  // package's exports map and emitted declarations. Requires `npm run build`.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    // No ESNext.Decorators: consumers must not need extra lib configuration.
+    "lib": ["ES2022"],
+    "outDir": "build",
+    "paths": {}
+  },
+  "include": ["examples", "tests/types.ts"]
+}
